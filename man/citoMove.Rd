@@ -6,22 +6,39 @@
 \alias{citoMove-package}
 \title{citoMove - an R package for animal movement analysis using deep learning}
 \description{
-The 'citoMove' package builds upon the the step selection function framework as well as deep learning algorithms and is able to predict animals movement and behavioral states based on their physical and social environmental variables.
+Fits step-selection functions, i.e. models of animal movement and habitat selection, with deep neural networks. The package builds on \pkg{cito} and adds a conditional logit likelihood for fully connected, convolutional and multi-modal networks.
 }
 \details{
-See index / vignette for details
+A typical analysis has the following steps:
+\enumerate{
+\item Generate random steps for each observed step with \code{\link[=createRandomSteps]{createRandomSteps()}}.
+\code{\link[=simulateTrack]{simulateTrack()}} simulates tracks with
+known selection parameters for testing.
+\item Extract the environment at the end point of each step, as covariates with
+\code{\link[=extractStepCovariates]{extractStepCovariates()}} or as images with \code{\link[=extractStepImagekernels]{extractStepImagekernels()}}.
+\item Fit the model with \code{\link[=dnn_ssf]{dnn_ssf()}} (covariates), \code{\link[=cnn_ssf]{cnn_ssf()}} (images) or
+\code{\link[=mmn_ssf]{mmn_ssf()}} (several inputs). The response must be numeric, so convert
+the logical column \code{case_} with \code{as.integer()}.
+\item Interpret a model fitted with \code{\link[=dnn_ssf]{dnn_ssf()}} with \code{summary()} and the effect
+plots of \pkg{cito}, e.g. \code{\link[cito:ALE]{cito::ALE()}}.
 }
-\examples{
-vignette("Introduction", package="citoMove")
+
+Random steps from \code{\link[amt:random_steps]{amt::random_steps()}} can be used as well; extract their
+covariates with \code{\link[amt:extract_covariates]{amt::extract_covariates()}}.
+
+See also the vignette "Introduction to citoMove".
 }
 \seealso{
-\code{\link{dnn_ssf}}
+\code{\link[=createRandomSteps]{createRandomSteps()}}, \code{\link[=extractStepCovariates]{extractStepCovariates()}},
+\code{\link[=extractStepImagekernels]{extractStepImagekernels()}}, \code{\link[=simulateTrack]{simulateTrack()}}, \code{\link[=dnn_ssf]{dnn_ssf()}}, \code{\link[=cnn_ssf]{cnn_ssf()}},
+\code{\link[=mmn_ssf]{mmn_ssf()}}, \link{wildboar}
 }
 \author{
 \strong{Maintainer}: Maximilian Pichler \email{maximilian.pichler@biologie.uni-regensburg.de} (\href{https://orcid.org/0000-0003-2252-8327}{ORCID})
 
 Authors:
 \itemize{
+  \item Maximilian Pichler \email{maximilian.pichler@biologie.uni-regensburg.de} (\href{https://orcid.org/0000-0003-2252-8327}{ORCID})
   \item Thibault Fronville
   \item Florian Hartig (\href{https://orcid.org/0000-0002-6255-9059}{ORCID})
   \item Johannes Signer (\href{https://orcid.org/0000-0002-1771-7775}{ORCID})

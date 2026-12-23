@@ -6,3 +6,11 @@
 ^scratch$
 ^FronvilleEtAl$
 ^KNOWN-ISSUES\.md$
+^LICENSE$
+^cran-comments\.md$
+^vignettes/.*\.(R|html)$
+^vignettes/.*_files$
+^\.github$
+^_pkgdown\.yml$
+^docs$
+^CRAN-SUBMISSION$

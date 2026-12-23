@@ -41,7 +41,7 @@ new column. If \code{NULL}, the name of the folder \code{tifDirectory} is used.}
 An object of class \code{steps_covariates} (in addition to the classes of
 \code{x}) with one additional list column named \code{colName}. Each element is a
 numeric array with dimensions \code{c(rows, columns, bands)}, as returned by
-\code{\link[terra:coerce]{terra::as.array()}}: the first row is the northern edge and the first
+\code{\link[terra:as.array]{terra::as.array()}}: the first row is the northern edge and the first
 column the western edge of the kernel. Elements are \code{NA} for steps whose
 end point lies outside the mosaic (with a warning).
 }
@@ -218,7 +218,8 @@ randomSteps_trad <- createRandomSteps(
 )
 
 # Option C: Random forest + MCMC random steps (not run here, as the MCMC
-# sampling takes considerably longer):
+# sampling takes considerably longer; requires the packages randomForest and
+# BayesianTools):
 # randomSteps_rf <- createRandomSteps(
 #   x            = track,
 #   estimator    = "density_advanced",
@@ -304,9 +305,10 @@ terra::writeRaster(eastTile, file.path(tifDir, "tile_east.tif"),
                    datatype = "INT1U", overwrite = TRUE)
 
 # The tiles are combined into one virtual mosaic internally, so the kernels
-# can also be cut out across tile borders.
+# can also be cut out across tile borders. To keep the example fast, we use only
+# the first 10 strata (110 rows).
 stepsWithKernels <- extractStepImagekernels(
-  x            = stepsWithCovariates,  # also works directly on randomSteps_kde
+  x            = stepsWithCovariates[1:110, ],  # also works directly on randomSteps_kde
   tifDirectory = tifDir,
   kernelRadius = 5,                    # end point +- 5 m -> 10 x 10 cells
   imageScaling = c(0, 255),            # known value range of 8-bit images

@@ -17,6 +17,10 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+# the model can only be fitted if the torch backend is installed
+has_torch <- torch::torch_is_installed()
+can_plot_arch <- has_torch && requireNamespace("igraph", quietly = TRUE) &&
+  requireNamespace("ggraph", quietly = TRUE)
 ```
 
 
@@ -29,7 +33,7 @@ Assuming you have citoMove installed (for instructions, see [here](https://githu
 library(citoMove)
 ```
 
-In case you have installation problems of citoMove, please follow the instructions given in the [cito package vignette](https://cran.r-project.org/web/packages/cito/vignettes/A-Introduction_to_cito.html)
+The models are fitted with 'torch', whose backend has to be downloaded once with `torch::install_torch()`. Without it, the code below that fits and analyses the model is not run. In case of installation problems, see `vignette("A-Introduction_to_cito", package = "cito")`.
 
 
 # Example analysis using the amt::deer dataset
@@ -53,38 +57,37 @@ plot(forest_dist)
 
 Next, we load the tracking data of one red deer individual. From amt documentation: 826 GPS relocations of one red deer from northern Germany. The data is already resampled to a regular time interval of 6 hours and the coordinate reference system is transformed to epsg:3035.
 
-The follwoing code orders the data, creates random absences, and extract the environmental predictor (distance to forest) create before for all true and random steps. 
+The following code orders the data, creates random steps, and extracts the environmental predictor (distance to forest) created above for all observed and random steps. 
 
 ```{r}
 dat_ssf <- amt::deer |> 
   steps_by_burst() |> 
   random_steps() |> 
   extract_covariates(forest_dist) |> 
-  time_of_day() |> 
   mutate(case_ = as.integer(case_))
 ```
 
 Now, we can fit the deep neural network (dnn) using citoMove: 
 
-```{r}
-model = dnn_ssf(case_ ~ forest_dist, data = dat_ssf, epoch = 30L, plot = T, verbose = FALSE)
+```{r, eval=has_torch}
+model = dnn_ssf(case_ ~ forest_dist, data = dat_ssf, epochs = 30L, plot = T, verbose = FALSE)
 ```
 
 The plot that is produced visualizes the improvement of the model during training. The default architecture of the neural networks entails two hidden layers. We can visualize the architecture via 
 
-```{r, message=F}
+```{r, message=F, eval=can_plot_arch}
 plot(model, plot_type = "arch")
 ```
 
 A summary of the fitted model is provided via 
 
-```{r}
+```{r, eval=has_torch}
 summary(model)
 ```
 
 The cito package contains several options to create effect plots. Our current recommendation is to use accumulated local effect (ALE) plots to visualize the estimated selection effects
 
-```{r}
+```{r, eval=has_torch}
 ALE(model)
 ```
 

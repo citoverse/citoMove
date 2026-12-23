@@ -1,22 +1,25 @@
-#' Prepocessed data of tracked wild boards
+#' Preprocessed data of tracked wild boars
 #'
-#' A dataset containing observed and random steps annotated environmental covariates
-#' for GPS-tracked wild boars. The GPS data recorded in a study
+#' A dataset containing observed and random steps annotated with environmental covariates
+#' for GPS-tracked wild boars. The GPS data were recorded in a study
 #' of urban and rural wild boar movement patterns in the Berlin area.
+#'
+#' The data contain 3,265 strata of 21 consecutive rows each: one observed step
+#' and its 20 random steps (`n_control = 20`). There are no coordinates.
 #'
 #' @format A tibble with 68,565 rows and 11 variables:
 #' \describe{
 #'   \item{id}{Factor identifying each wild boar (8 individuals).}
-#'   \item{sl_}{Numeric Step length.}
-#'   \item{ta_}{Numeric Turning angle between consecutive steps (radians).}
-#'   \item{t1_}{POSIXct Start timestamp of the step.}
-#'   \item{t2_}{POSIXct End timestamp of the step.}
+#'   \item{sl_}{Numeric. Step length.}
+#'   \item{ta_}{Numeric. Turning angle between consecutive steps (radians).}
+#'   \item{t1_}{POSIXct. Start timestamp of the step.}
+#'   \item{t2_}{POSIXct. End timestamp of the step.}
 #'   \item{dt_}{Difftime (hours). Time interval between `t1_` and `t2_` (all equal to 12 hours).}
 #'   \item{case_}{Logical. `TRUE` indicates an observed step; `FALSE` indicates a control (available) step.}
 #'   \item{step_id_}{Character. Identifier linking observed steps to their matched control steps.}
-#'   \item{dtw}{Numeric. Distance to water.}
-#'   \item{imp}{Numeric. Environmental or model-based importance score.}
-#'   \item{hab}{Numeric. Habitat type or indicator variable.}
+#'   \item{dtw}{Numeric. Distance to water, already rescaled in the original data (contains negative values).}
+#'   \item{imp}{Numeric. Environmental covariate `imp`, already rescaled in the original data.}
+#'   \item{hab}{Numeric. Habitat indicator (0 or 1).}
 #' }
 #'
 #' @source

@@ -67,7 +67,8 @@
 #'   underestimated.
 #' - `"density_advanced"`: a random forest is trained on binned counts of
 #'   observed step lengths and turning angles, normalised by Monte Carlo
-#'   integration, and sampled with MCMC (\pkg{BayesianTools}). Unlike the
+#'   integration, and sampled with MCMC. This requires the suggested packages
+#'   \pkg{randomForest} and \pkg{BayesianTools}. Unlike the
 #'   kernel density estimate, the surface is not pulled towards zero at the
 #'   edges of the observed range. Densities are bounded below by `1e-10`, so
 #'   that their logarithm is always finite.
@@ -430,6 +431,13 @@ createRandomSteps <- function(x,
 
   # Branch III: estimator = "density_advanced" (Random Forest + BayesianTools)
   if (estimator == "density_advanced") {
+
+    for (pkg in c("randomForest", "BayesianTools")) {
+      if (!requireNamespace(pkg, quietly = TRUE)) {
+        stop("`estimator = \"density_advanced\"` requires the package '", pkg,
+             "'. Please install it with install.packages(\"", pkg, "\").")
+      }
+    }
 
     # 1. Fit the density landscape
     rf_fit <- fitDensitySurfaceRF(x_valid$sl_, x_valid$ta_, sl_max,

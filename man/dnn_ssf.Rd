@@ -48,14 +48,18 @@ dat_ssf <- deer |>
   steps_by_burst() |>
   random_steps() |>
   extract_covariates(forest_dist) |>
-  time_of_day() |>
   mutate(case_ = as.integer(case_))
 
 
-# Fit a deep neural network (dnn):
+# Fit a deep neural network (dnn)
+# (requires the torch backend, see ?torch::install_torch):
 
-model = dnn_ssf(case_ ~ forest_dist, data = dat_ssf, epoch = 10L, plot = FALSE, verbose = FALSE)
-summary(model)
+if (torch::torch_is_installed()) {
+  torch::torch_set_num_threads(1)  # enough for this small example
+  model = dnn_ssf(case_ ~ forest_dist, data = dat_ssf, epochs = 10L,
+                  plot = FALSE, verbose = FALSE)
+  summary(model)
+}
 }
 \seealso{
 \code{\link[cito:dnn]{cito::dnn()}}
