@@ -30,7 +30,6 @@ convolutional branch over habitat rasters and a fully connected branch over step
 in one conditional-logit likelihood.
 }
 \examples{
-library(cito)
 library(citoMove)
 
 # One habitat raster patch per step and two step covariates, 11 alternatives per stratum.
@@ -51,18 +50,21 @@ case = unlist(lapply(seq_len(n_strata), function(s) {
   rmultinom(1, 1, exp(eta[i]) / sum(exp(eta[i])))[, 1]
 }))
 
-architecture = create_architecture(conv(n_kernels = 4L, kernel_size = c(3, 3)),
-                                   linear(10, activation = "relu"))
-
-model = mmn_ssf(case ~ cnn(X = X_cnn, architecture = architecture) +
-                       dnn(~., data = X_dnn, hidden = c(20, 20)),
-                dataList = list(case = case, X_cnn = X_cnn, X_dnn = X_dnn),
-                n_control = n_control, epochs = 30L, lr = 0.05,
-                plot = FALSE, verbose = FALSE)
-
 # Rows must arrive grouped by stratum: the loss reshapes them to (n_strata, n_control + 1) and
 # never reorders, so shuffle is forced off and the batch size is rounded to whole strata.
-predict(model)[1:5]
+# The fit requires the torch backend, see ?torch::install_torch
+if (torch::torch_is_installed()) {
+  torch::torch_set_num_threads(1)  # enough for this small example
+  architecture = create_architecture(conv(n_kernels = 4L, kernel_size = c(3, 3)),
+                                     linear(10, activation = "relu"))
+
+  model = mmn_ssf(case ~ cnn(X = X_cnn, architecture = architecture) +
+                         dnn(~., data = X_dnn, hidden = c(20, 20)),
+                  dataList = list(case = case, X_cnn = X_cnn, X_dnn = X_dnn),
+                  n_control = n_control, epochs = 10L, lr = 0.05,
+                  plot = FALSE, verbose = FALSE)
+  predict(model)[1:5]
+}
 }
 \seealso{
 \code{\link[cito:mmn]{cito::mmn()}}, \code{\link[=dnn_ssf]{dnn_ssf()}}, \code{\link[=cnn_ssf]{cnn_ssf()}}

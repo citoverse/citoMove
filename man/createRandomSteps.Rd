@@ -91,7 +91,8 @@ not circular, so densities close to -pi and pi are slightly
 underestimated.
 \item \code{"density_advanced"}: a random forest is trained on binned counts of
 observed step lengths and turning angles, normalised by Monte Carlo
-integration, and sampled with MCMC (\pkg{BayesianTools}). Unlike the
+integration, and sampled with MCMC. This requires the suggested packages
+\pkg{randomForest} and \pkg{BayesianTools}. Unlike the
 kernel density estimate, the surface is not pulled towards zero at the
 edges of the observed range. Densities are bounded below by \code{1e-10}, so
 that their logarithm is always finite.
@@ -272,7 +273,8 @@ randomSteps_trad <- createRandomSteps(
 )
 
 # Option C: Random forest + MCMC random steps (not run here, as the MCMC
-# sampling takes considerably longer):
+# sampling takes considerably longer; requires the packages randomForest and
+# BayesianTools):
 # randomSteps_rf <- createRandomSteps(
 #   x            = track,
 #   estimator    = "density_advanced",
@@ -358,9 +360,10 @@ terra::writeRaster(eastTile, file.path(tifDir, "tile_east.tif"),
                    datatype = "INT1U", overwrite = TRUE)
 
 # The tiles are combined into one virtual mosaic internally, so the kernels
-# can also be cut out across tile borders.
+# can also be cut out across tile borders. To keep the example fast, we use only
+# the first 10 strata (110 rows).
 stepsWithKernels <- extractStepImagekernels(
-  x            = stepsWithCovariates,  # also works directly on randomSteps_kde
+  x            = stepsWithCovariates[1:110, ],  # also works directly on randomSteps_kde
   tifDirectory = tifDir,
   kernelRadius = 5,                    # end point +- 5 m -> 10 x 10 cells
   imageScaling = c(0, 255),            # known value range of 8-bit images

@@ -7,3 +7,8 @@ export(extractStepCovariates)
 export(extractStepImagekernels)
 export(mmn_ssf)
 export(simulateTrack)
+importFrom(cito,
+  cnn,
+  dnn,
+  mmn
+)

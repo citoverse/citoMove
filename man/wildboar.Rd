@@ -3,21 +3,21 @@
 \docType{data}
 \name{wildboar}
 \alias{wildboar}
-\title{Prepocessed data of tracked wild boards}
+\title{Preprocessed data of tracked wild boars}
 \format{
 A tibble with 68,565 rows and 11 variables:
 \describe{
 \item{id}{Factor identifying each wild boar (8 individuals).}
-\item{sl_}{Numeric Step length.}
-\item{ta_}{Numeric Turning angle between consecutive steps (radians).}
-\item{t1_}{POSIXct Start timestamp of the step.}
-\item{t2_}{POSIXct End timestamp of the step.}
+\item{sl_}{Numeric. Step length.}
+\item{ta_}{Numeric. Turning angle between consecutive steps (radians).}
+\item{t1_}{POSIXct. Start timestamp of the step.}
+\item{t2_}{POSIXct. End timestamp of the step.}
 \item{dt_}{Difftime (hours). Time interval between \code{t1_} and \code{t2_} (all equal to 12 hours).}
 \item{case_}{Logical. \code{TRUE} indicates an observed step; \code{FALSE} indicates a control (available) step.}
 \item{step_id_}{Character. Identifier linking observed steps to their matched control steps.}
-\item{dtw}{Numeric. Distance to water.}
-\item{imp}{Numeric. Environmental or model-based importance score.}
-\item{hab}{Numeric. Habitat type or indicator variable.}
+\item{dtw}{Numeric. Distance to water, already rescaled in the original data (contains negative values).}
+\item{imp}{Numeric. Environmental covariate \code{imp}, already rescaled in the original data.}
+\item{hab}{Numeric. Habitat indicator (0 or 1).}
 }
 }
 \source{
@@ -31,47 +31,27 @@ Perception and Tolerate Disturbance}. \emph{Frontiers in Ecology and Evolution},
 wildboar
 }
 \description{
-A dataset containing observed and random steps annotated environmental covariates
-for GPS-tracked wild boars. The GPS data recorded in a study
+A dataset containing observed and random steps annotated with environmental covariates
+for GPS-tracked wild boars. The GPS data were recorded in a study
 of urban and rural wild boar movement patterns in the Berlin area.
 }
+\details{
+The data contain 3,265 strata of 21 consecutive rows each: one observed step
+and its 20 random steps (\code{n_control = 20}). There are no coordinates.
+}
 \examples{
-library(amt)
 library(citoMove)
-library(terra)
 
 data(wildboar)
 str(wildboar)
 
-# First, we create a new raster layer with the distance to the next forest.
-
-forest <- amt::get_sh_forest()
-forest <- terra::subst(forest, 0, NA)
-forest_dist <- distance(forest)
-names(forest_dist) <- "forest_dist"
-plot(forest_dist)
-
-# Next, we
-# 1) load the tracking data of a red deer
-# 2) create random steps
-# 3) extract covariate values for random and real steps from the raster layer
-
-data(deer)
-dat_ssf <- deer |>
-  steps_by_burst() |>
-  random_steps() |>
-  extract_covariates(forest_dist) |>
-  time_of_day() |>
-  mutate(case_ = as.integer(case_))
-
-# The results are provided as a data.frame / tibble
-
-# With this, we can fit a SSD based on a deep neural network, using the
-# dnn_ssf function. For help on parameter, see ?cito::dnn
-
-model = dnn_ssf(case_ ~ forest_dist, data = dat_ssf, epoch = 10L, plot = FALSE, verbose = FALSE)
-summary(model)
-
-
+# Fit a step-selection model to the first 200 strata (21 rows each). The fit
+# requires the torch backend, see ?torch::install_torch
+if (torch::torch_is_installed()) {
+  torch::torch_set_num_threads(1)  # enough for this small example
+  model = dnn_ssf(as.integer(case_) ~ dtw + imp + hab, data = as.data.frame(wildboar)[1:4200, ],
+                  n_control = 20, epochs = 10L, plot = FALSE, verbose = FALSE)
+  summary(model)
+}
 }
 \keyword{datasets}

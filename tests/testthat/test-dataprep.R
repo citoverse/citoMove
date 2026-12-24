@@ -177,6 +177,8 @@ test_that("createRandomSteps (traditional): step_id_ groups have correct size", 
 
 test_that("createRandomSteps (density_advanced): output structure is correct", {
   skip_on_cran()  # MCMC sampling is slow
+  skip_if_not_installed("randomForest")
+  skip_if_not_installed("BayesianTools")
   track_long <- make_track(n = 200)
   rs <- createRandomSteps(track_long, estimator = "density_advanced",
                           n_control = 2, rf_ntree = 50, rf_n_bins = 10)

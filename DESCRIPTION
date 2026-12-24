@@ -1,7 +1,6 @@
 Package: citoMove
-Title: Fitting animal movement models with step-selection functions using deep learning
+Title: Fitting Animal Movement Models with Step-Selection Functions using Deep Learning
 Version: 0.1.0
-Date: 2026-03-10
 Authors@R: 
     c(person(given = "Thibault",
            family = "Fronville",
@@ -23,14 +22,14 @@ Authors@R:
              family = "Schubert",
              role = "ctb")            
            )
-Description: citoMove is a wrapper for the cito R package. The 'cito' package provides a user-friendly interface for training and interpreting deep neural networks (DNN). The citoMove package extends cito with an interface to fit a conditional logit (clogit) likelihood with the purpose of fitting step selection function (ssf) models of animal movement.
-License: GPL (>= 3) + file LICENSE
+Description: Fits step-selection functions (SSF), i.e. models of animal movement and habitat selection, with deep neural networks (DNN). The package builds on 'cito', a user-friendly interface for training and interpreting DNNs, and adds a conditional logit likelihood for fully connected, convolutional and multi-modal networks as well as functions to generate random steps, to extract covariates and to simulate movement tracks.
+License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
 Depends: 
-    R (>= 3.5),
-    cito (>= 1.1.1)
+    R (>= 4.1.0),
+    cito (>= 1.2.1)
 Imports: 
     amt,
     torch,
@@ -39,19 +38,18 @@ Imports:
     circular,
     stats,
     ks,
-    utils,
-    randomForest,
-    BayesianTools
+    utils
 Suggests: 
     knitr,
     rmarkdown,
     testthat (>= 3.0.0),
     igraph,
-    ggraph
+    ggraph,
+    randomForest,
+    BayesianTools
 VignetteBuilder: knitr
 LazyData: true
-BugReports: https://github.com/citoverse/citomove/issues
-URL: https://citoverse.github.io/citomove/
+BugReports: https://github.com/citoverse/citoMove/issues
+URL: https://github.com/citoverse/citoMove
 Language: en-US
-Config/roxygen2/version: 8.1.0
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

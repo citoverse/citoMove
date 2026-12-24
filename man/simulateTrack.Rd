@@ -122,7 +122,7 @@ steps are returned as attribute \code{"choiceSets"} of the track (see Value).
 Default \code{FALSE}.}
 }
 \value{
-A \code{track_xyt} object (see \code{\link[amt:track]{amt::make_track()}}) with columns \code{x_},
+A \code{track_xyt} object (see \code{\link[amt:make_track]{amt::make_track()}}) with columns \code{x_},
 \code{y_} and \code{t_} and \code{nSteps + 1} rows (the starting location plus one
 location per step), or fewer rows if the simulation ended early (see
 Details). If \code{returnChoiceSets = TRUE}, the track carries the attribute
